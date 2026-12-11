@@ -163,7 +163,7 @@ public class RuleBusinessTest extends LuteceTestCase
         assertEquals( List.of( "/long/protected" ), names( ruleStored.getProtectedUrls( ) ), "protected URLs of the other rule kept" );
         assertEquals( List.of( "/long/public" ), names( ruleStored.getPublicUrls( ) ), "public URLs of the other rule kept" );
         assertEquals( List.of( "long_role" ), names( ruleStored.getRoles( ) ), "roles of the other rule kept" );
-        assertNotNull( DatastoreService.getDataValue( RuleHome.RULE_PROTECTED_URL_PREFIX + nLongId + "_0", null ) );
+        assertNotNull( DatastoreService.getInstanceDataValue( RuleHome.RULE_PROTECTED_URL_PREFIX + nLongId + "_0", null ) );
     }
 
     private static Rule newRuleWithUrlsAndRoles( String strName )
