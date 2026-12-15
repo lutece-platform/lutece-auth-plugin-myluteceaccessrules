@@ -48,11 +48,18 @@ import fr.paris.lutece.test.mocks.MockHttpServletRequest;
 import fr.paris.lutece.test.mocks.MockHttpServletResponse;
 import fr.paris.lutece.test.mocks.MockServletConfig;
 import jakarta.inject.Inject;
+import org.junit.jupiter.api.Order;
 import org.junit.jupiter.api.Test;
 
 /**
- * This is the business class test for the object Rule
+ * This is the business class test for the object Rule.
+ * <p>
+ * It runs after the other test classes ({@code junit-platform.properties}): the request scope is shared by all the
+ * tests, and the validation errors its tests leave in the request-scoped {@code BindingResult} would make the modify
+ * action of a later test fail.
+ * </p>
  */
+@Order( Integer.MAX_VALUE )
 public class RuleJspBeanTest extends LuteceTestCase
 {
 
