@@ -24,6 +24,14 @@
             <subsection name="Usage">
                 <p></p>
             </subsection>
+            <subsection name="Mise à jour vers 2.1.0">
+                <p>
+                    Le droit <code>ACCESSRULES_MANAGEMENT</code> (gestion des règles d'accès du front office) a désormais le niveau 0 (administrateur technique) dans le script d'installation, comme dans le descripteur du plugin. Il avait le niveau 1 (administrateur fonctionnel) sur les sites installés par Liquibase.
+                </p>
+                <p>
+                    Un script de mise à jour donne le niveau 0 à ce droit lorsqu'il a le niveau 1 (aucun droit n'est donné ni retiré). Un administrateur fonctionnel (niveau 1) qui a déjà le droit le garde, mais le droit ne lui est plus proposé dans l'écran de ses droits et il le perd au prochain enregistrement de ses droits. Seuls les administrateurs techniques peuvent recevoir ce droit.
+                </p>
+            </subsection>
         </section>
     </body>
 </document>

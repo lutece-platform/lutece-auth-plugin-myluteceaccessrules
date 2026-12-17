@@ -38,7 +38,9 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Paths;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -56,14 +58,18 @@ import fr.paris.lutece.util.sql.DAOUtil;
 
 /**
  * The rights declared by myluteceaccessrules.xml are installed by the SQL scripts with the name of the plugin and given
- * to the administrator : the back office menu hides the features whose plugin is not deployed (LUT-36161)
+ * to the administrator : the back office menu hides the features whose plugin is not deployed (LUT-36161). The descriptor
+ * and the installation script give them the same level
  */
 public class AccessRulesRightsTest extends LuteceTestCase
 {
     private static final String DESCRIPTOR = "webapp/WEB-INF/plugins/myluteceaccessrules.xml";
     private static final String UPGRADE_SCRIPT = "src/sql/plugins/myluteceaccessrules/upgrade/update_db_myluteceaccessrules-2.0.1-2.1.0.sql";
     private static final String CHANGESET_RIGHT_PLUGIN_NAME = "myluteceaccessrules:update_db_myluteceaccessrules-2.0.1-2.1.0.sql-right-plugin-name";
+    private static final String CHANGESET_RIGHT_LEVEL = "myluteceaccessrules:update_db_myluteceaccessrules-2.0.1-2.1.0.sql-right-level";
+    private static final String INIT_SCRIPT = "src/sql/plugins/myluteceaccessrules/core/init_core_accessrules.sql";
     private static final String FORMER_PLUGIN_NAME = "accessrules";
+    private static final int FORMER_LEVEL = 1;
     private static final int ID_ADMIN = 1;
 
     /**
@@ -114,6 +120,89 @@ public class AccessRulesRightsTest extends LuteceTestCase
             {
                 setRightPluginName( strRight, strPluginName );
             }
+        }
+    }
+
+    /**
+     * The descriptor and the installation script give the same level to each right : a right registered from the
+     * descriptor (plugin installed from the back office) and a right installed by the script are assigned alike
+     */
+    @Test
+    public void testDescriptorAndInstallationScriptGiveTheSameLevel( ) throws Exception
+    {
+        String strInitScript = new String( Files.readAllBytes( Paths.get( INIT_SCRIPT ) ), StandardCharsets.UTF_8 );
+        Map<String, Integer> mapLevels = readDescriptorLevels( );
+
+        for ( Map.Entry<String, Integer> entry : mapLevels.entrySet( ) )
+        {
+            Matcher matcher = Pattern.compile( "\\('" + Pattern.quote( entry.getKey( ) ) + "'\\s*,\\s*'[^']*'\\s*,\\s*(\\d+)\\s*," ).matcher( strInitScript );
+            assertTrue( "right " + entry.getKey( ) + " in " + INIT_SCRIPT, matcher.find( ) );
+            assertEquals( entry.getValue( ).intValue( ), Integer.parseInt( matcher.group( 1 ) ), "level of the right " + entry.getKey( ) + " in " + INIT_SCRIPT );
+            assertEquals( entry.getValue( ).intValue( ), RightHome.findByPrimaryKey( entry.getKey( ) ).getLevel( ), "installed level of the right " + entry.getKey( ) );
+        }
+    }
+
+    /**
+     * The upgrade script gives the level of the descriptor to a right installed with the former level 1. An upgrade
+     * changeset may only make a right stricter (smaller level), never more permissive
+     */
+    @Test
+    public void testUpgradeScriptFixesTheLevelOfTheRight( ) throws Exception
+    {
+        String strSql = readChangeset( UPGRADE_SCRIPT, CHANGESET_RIGHT_LEVEL );
+        Map<String, Integer> mapLevels = readDescriptorLevels( );
+        assertFalse( "the changeset only updates core_admin_right", strSql.toLowerCase( ).matches( "(?s).*(insert|delete|core_user_right).*" ) );
+        for ( Map.Entry<String, Integer> entry : mapLevels.entrySet( ) )
+        {
+            assertTrue( "the changeset makes the right " + entry.getKey( ) + " stricter, never more permissive", entry.getValue( ) < FORMER_LEVEL );
+        }
+
+        try
+        {
+            for ( String strRight : mapLevels.keySet( ) )
+            {
+                setRightLevel( strRight, FORMER_LEVEL );
+            }
+            execute( strSql );
+            for ( Map.Entry<String, Integer> entry : mapLevels.entrySet( ) )
+            {
+                assertEquals( entry.getValue( ).intValue( ), RightHome.findByPrimaryKey( entry.getKey( ) ).getLevel( ),
+                        "level of the right " + entry.getKey( ) + " after the upgrade" );
+            }
+        }
+        finally
+        {
+            for ( Map.Entry<String, Integer> entry : mapLevels.entrySet( ) )
+            {
+                setRightLevel( entry.getKey( ), entry.getValue( ) );
+            }
+        }
+    }
+
+    private static Map<String, Integer> readDescriptorLevels( ) throws Exception
+    {
+        Map<String, Integer> mapLevels = new LinkedHashMap<>( );
+        NodeList features = DocumentBuilderFactory.newInstance( ).newDocumentBuilder( ).parse( new File( DESCRIPTOR ) )
+                .getElementsByTagName( "admin-feature" );
+
+        for ( int i = 0; i < features.getLength( ); i++ )
+        {
+            Element feature = (Element) features.item( i );
+            mapLevels.put( feature.getElementsByTagName( "feature-id" ).item( 0 ).getTextContent( ).trim( ),
+                    Integer.valueOf( feature.getElementsByTagName( "feature-level" ).item( 0 ).getTextContent( ).trim( ) ) );
+        }
+        assertFalse( "rights of the descriptor", mapLevels.isEmpty( ) );
+
+        return mapLevels;
+    }
+
+    private static void setRightLevel( String strRight, int nLevel )
+    {
+        try ( DAOUtil daoUtil = new DAOUtil( "UPDATE core_admin_right SET level_right = ? WHERE id_right = ?" ) )
+        {
+            daoUtil.setInt( 1, nLevel );
+            daoUtil.setString( 2, strRight );
+            daoUtil.executeUpdate( );
         }
     }
 

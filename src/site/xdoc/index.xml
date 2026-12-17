@@ -24,6 +24,14 @@
             <subsection name="Usage">
                 <p></p>
             </subsection>
+            <subsection name="Upgrade to 2.1.0">
+                <p>
+                    The right <code>ACCESSRULES_MANAGEMENT</code> (management of the front office access rules) now has level 0 (technical administrator) in the installation script, like in the plugin descriptor. It had level 1 (functional administrator) on the sites installed by Liquibase.
+                </p>
+                <p>
+                    An upgrade script sets level 0 on this right when it has level 1 (no right is given or removed). A functional administrator (level 1) who already has the right keeps it, but the right is no longer offered on their rights screen and is removed the next time their rights are saved. Only technical administrators can be given the right.
+                </p>
+            </subsection>
         </section>
     </body>
 </document>
