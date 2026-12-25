@@ -179,7 +179,7 @@ public class RuleJspBeanTest extends LuteceTestCase
 		request = new MockHttpServletRequest();
         //request.setRequestURI("jsp/admin/plugins/example/ManageRules.jsp");
         request.addParameter( "id", String.valueOf( listIds.get( 0 ) ) );
-		request.addParameter("action","confirmRemoveRule");
+		request.addParameter("view","confirmRemoveRule");
 		assertNotNull( instance.getModifyRule( request ) );
 				
 		//do remove Rule

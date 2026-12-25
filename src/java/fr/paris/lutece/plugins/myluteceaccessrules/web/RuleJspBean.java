@@ -201,8 +201,8 @@ public class RuleJspBean extends MVCAdminJspBean
     
     
     
-    /** The Constant ACTION_CONFIRM_REMOVE_RULE. */
-    private static final String ACTION_CONFIRM_REMOVE_RULE = "confirmRemoveRule";
+    /** The Constant VIEW_CONFIRM_REMOVE_RULE. */
+    private static final String VIEW_CONFIRM_REMOVE_RULE = "confirmRemoveRule";
 
     /** The Constant INFO_RULE_CREATED. */
     // Infos
@@ -488,7 +488,7 @@ public class RuleJspBean extends MVCAdminJspBean
      * @param request The Http request
      * @return the html code to confirm
      */
-    @Action( ACTION_CONFIRM_REMOVE_RULE )
+    @View( VIEW_CONFIRM_REMOVE_RULE )
     public String getConfirmRemoveRule( HttpServletRequest request )
     {
         int nId = Integer.parseInt( request.getParameter( PARAMETER_ID_RULE ) );

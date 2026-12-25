@@ -43,12 +43,12 @@
         	<td>
 			    
 				<@aButton href='jsp/admin/plugins/myluteceaccessrules/ManageRules.jsp?view=modifyRule&id=${rule.id}' title='#i18n{portal.util.labelModify}' hideTitle=['all'] buttonIcon='pencil' params={ 'aria-label': '#i18n{portal.util.labelModify} - ' + rule.title } />
-			    <@aButton href='jsp/admin/plugins/myluteceaccessrules/ManageRules.jsp?action=confirmRemoveRule&id=${rule.id}' title='#i18n{portal.util.labelDelete}' buttonIcon='trash' hideTitle=['all'] color='btn-danger' params={ 'aria-label': '#i18n{portal.util.labelDelete} - ' + rule.title } />
+			    <@aButton href='jsp/admin/plugins/myluteceaccessrules/ManageRules.jsp?view=confirmRemoveRule&id=${rule.id}' title='#i18n{portal.util.labelDelete}' buttonIcon='trash' hideTitle=['all'] color='btn-danger' params={ 'aria-label': '#i18n{portal.util.labelDelete} - ' + rule.title } />
 				<#if cpt !=1> 
-			     	<@aButton href='jsp/admin/plugins/myluteceaccessrules/ManageRules.jsp?action=increasePriority&id=${rule.id}&token=${token!""}' title='#i18n{myluteceaccessrules.manage_rules.actionIncreasePriority}' hideTitle=['all'] buttonIcon='chevron-up' params={ 'aria-label': '#i18n{myluteceaccessrules.manage_rules.actionIncreasePriority} - ' + rule.title } />
+			     	<@tform method='post' action='jsp/admin/plugins/myluteceaccessrules/ManageRules.jsp' class='d-inline'><@input type='hidden' name='action' value='increasePriority' /><@input type='hidden' name='id' value='${rule.id}' /><@input type='hidden' name='token' value='${token!""}' /><@button type='submit' title='#i18n{myluteceaccessrules.manage_rules.actionIncreasePriority}' hideTitle=['all'] buttonIcon='chevron-up' params={ 'aria-label': '#i18n{myluteceaccessrules.manage_rules.actionIncreasePriority} - ' + rule.title } /></@tform>
 			     </#if>
 				<#if rule_has_next>
-				     <@aButton href='jsp/admin/plugins/myluteceaccessrules/ManageRules.jsp?action=decreasePriority&id=${rule.id}&token=${token!""}' title='#i18n{myluteceaccessrules.manage_rules.actionDecreasePriority}' hideTitle=['all'] buttonIcon='chevron-down' params={ 'aria-label': '#i18n{myluteceaccessrules.manage_rules.actionDecreasePriority} - ' + rule.title } />
+				     <@tform method='post' action='jsp/admin/plugins/myluteceaccessrules/ManageRules.jsp' class='d-inline'><@input type='hidden' name='action' value='decreasePriority' /><@input type='hidden' name='id' value='${rule.id}' /><@input type='hidden' name='token' value='${token!""}' /><@button type='submit' title='#i18n{myluteceaccessrules.manage_rules.actionDecreasePriority}' hideTitle=['all'] buttonIcon='chevron-down' params={ 'aria-label': '#i18n{myluteceaccessrules.manage_rules.actionDecreasePriority} - ' + rule.title } /></@tform>
 				</#if>	
 	        </td>
         </tr>
