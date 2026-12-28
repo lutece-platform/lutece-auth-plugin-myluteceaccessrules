@@ -56,7 +56,8 @@ import fr.paris.lutece.portal.service.message.SiteMessage;
 import fr.paris.lutece.portal.service.message.SiteMessageException;
 import fr.paris.lutece.portal.service.message.SiteMessageService;
 import fr.paris.lutece.portal.service.security.SecurityService;
-import fr.paris.lutece.portal.service.util.AppLogService;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 import fr.paris.lutece.portal.service.util.AppPathService;
 import fr.paris.lutece.portal.service.util.AppPropertiesService;
 
@@ -66,6 +67,7 @@ import fr.paris.lutece.portal.service.util.AppPropertiesService;
  */
 public class AccessRulesFilter implements Filter
 {
+    private static final Logger LOGGER = LogManager.getLogger( );
    
    private AccessRulesService _accessRulesService;
     /**
@@ -108,7 +110,7 @@ public class AccessRulesFilter implements Filter
         	boolean bRedirect = nbRedirect < AppPropertiesService.getPropertyInt(AccessRulesService.PROPERTY_MAX_REDIRECT, 10)  && rule.isExternal() && StringUtils.isNotEmpty(rule.getRedirecturl());
         	if ( bRedirect && !_accessRulesService.isValidRedirection( rule ) )
         	{
-        		AppLogService.error( "Access rule {}: the redirect URL or the back URL is not valid, the message is displayed instead", rule.getId( ) );
+        		LOGGER.error( "Access rule {}: the redirect URL or the back URL is not valid, the message is displayed instead", rule.getId( ) );
         		bRedirect = false;
         	}
 

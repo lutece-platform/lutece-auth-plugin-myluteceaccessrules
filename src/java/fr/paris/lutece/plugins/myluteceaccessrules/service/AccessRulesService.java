@@ -419,7 +419,7 @@ public class AccessRulesService
             
             catch( UnsupportedEncodingException ex )
             {
-                LOGGER.error( "Redirection error while encoding URL  in Access Rule Service: {}", ex.getMessage( ), ex );
+                LOGGER.error( "Redirection error while encoding URL  in Access Rule Service", ex );
                 strDefaultBackUrl=AppPathService.getBaseUrl(request);
             }
 
