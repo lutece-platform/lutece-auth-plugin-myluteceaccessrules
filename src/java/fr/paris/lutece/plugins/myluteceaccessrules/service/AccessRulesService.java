@@ -42,7 +42,6 @@ import java.util.List;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
-import fr.paris.lutece.portal.service.util.AppLogService;
 import jakarta.annotation.PostConstruct;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
@@ -50,6 +49,8 @@ import jakarta.inject.Named;
 import jakarta.servlet.http.HttpServletRequest;
 
 import org.apache.commons.lang3.StringUtils;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 import fr.paris.lutece.plugins.myluteceaccessrules.business.Rule;
 import fr.paris.lutece.plugins.myluteceaccessrules.business.RuleHome;
@@ -67,6 +68,7 @@ import fr.paris.lutece.util.url.UrlItem;
 @Named("accessRulesService")
 public class AccessRulesService
 {
+	private static final Logger LOGGER = LogManager.getLogger( );
     
    
 	/** Parameter NB REDIRECT */
@@ -365,7 +367,7 @@ public class AccessRulesService
 				strBackUrl = URLEncoder.encode(strBackUrl, StandardCharsets.UTF_8.toString());
 			} catch (UnsupportedEncodingException e) {
 	
-				AppLogService.error("An error appear during Url encode the back url {}", strBackUrl, e);
+				LOGGER.error( "The back url of an access rule cannot be encoded", e );
 			}
 		}
 		else
@@ -417,7 +419,7 @@ public class AccessRulesService
             
             catch( UnsupportedEncodingException ex )
             {
-                AppLogService.error( "Redirection error while encoding URL  in Access Rule Service: {}", ex.getMessage( ), ex );
+                LOGGER.error( "Redirection error while encoding URL  in Access Rule Service: {}", ex.getMessage( ), ex );
                 strDefaultBackUrl=AppPathService.getBaseUrl(request);
             }
 
