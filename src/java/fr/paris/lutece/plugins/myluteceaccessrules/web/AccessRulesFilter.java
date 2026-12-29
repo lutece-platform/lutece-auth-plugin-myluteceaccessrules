@@ -33,6 +33,8 @@
  */
 package fr.paris.lutece.plugins.myluteceaccessrules.web;
 
+import fr.paris.lutece.portal.service.util.RepeatedErrorLog;
+import fr.paris.lutece.portal.service.security.SecurityRefusalLog;
 import java.io.IOException;
 
 import jakarta.enterprise.inject.spi.CDI;
@@ -68,6 +70,7 @@ import fr.paris.lutece.portal.service.util.AppPropertiesService;
 public class AccessRulesFilter implements Filter
 {
     private static final Logger LOGGER = LogManager.getLogger( );
+    private static final RepeatedErrorLog RULE_ERRORS = new RepeatedErrorLog( LOGGER );
    
    private AccessRulesService _accessRulesService;
     /**
@@ -103,6 +106,7 @@ public class AccessRulesFilter implements Filter
            
         	Rule rule=_accessRulesService.getFirstRuleTriggered(req);
         	//Logout User if the rule is not verified
+        	SecurityRefusalLog.log( SecurityRefusalLog.EVENT_SESSION_ENDED, "access_rule", SecurityRefusalLog.frontOfficeAccount( req ), req, "access_rule:" + rule.getId( ) );
         	SecurityService.getInstance().logoutUser(req);
         	 // a counter that is not a number counts as 0
         	int nbRedirect = NumberUtils.toInt( req.getParameter( AccessRulesService.PARAMETER_NB_REDIRECT ), 0 );      
@@ -110,7 +114,7 @@ public class AccessRulesFilter implements Filter
         	boolean bRedirect = nbRedirect < AppPropertiesService.getPropertyInt(AccessRulesService.PROPERTY_MAX_REDIRECT, 10)  && rule.isExternal() && StringUtils.isNotEmpty(rule.getRedirecturl());
         	if ( bRedirect && !_accessRulesService.isValidRedirection( rule ) )
         	{
-        		LOGGER.error( "Access rule {}: the redirect URL or the back URL is not valid, the message is displayed instead", rule.getId( ) );
+        		RULE_ERRORS.errorWithoutException( String.valueOf( rule.getId( ) ), "Access rule " + rule.getId( ) + ": the redirect URL or the back URL is not valid, the message is displayed instead" );
         		bRedirect = false;
         	}
 
