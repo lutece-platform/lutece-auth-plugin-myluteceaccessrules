@@ -64,9 +64,9 @@ import fr.paris.lutece.util.sql.DAOUtil;
 public class AccessRulesRightsTest extends LuteceTestCase
 {
     private static final String DESCRIPTOR = "webapp/WEB-INF/plugins/myluteceaccessrules.xml";
-    private static final String UPGRADE_SCRIPT = "src/sql/plugins/myluteceaccessrules/upgrade/update_db_myluteceaccessrules-2.0.1-2.1.0.sql";
-    private static final String CHANGESET_RIGHT_PLUGIN_NAME = "myluteceaccessrules:update_db_myluteceaccessrules-2.0.1-2.1.0.sql-right-plugin-name";
-    private static final String CHANGESET_RIGHT_LEVEL = "myluteceaccessrules:update_db_myluteceaccessrules-2.0.1-2.1.0.sql-right-level";
+    private static final String UPGRADE_SCRIPT = "src/sql/plugins/myluteceaccessrules/upgrade/update_db_myluteceaccessrules-2.1.0-2.1.1.sql";
+    private static final String CHANGESET_RIGHT_PLUGIN_NAME = "myluteceaccessrules:update_db_myluteceaccessrules-2.1.0-2.1.1.sql-right-plugin-name";
+    private static final String CHANGESET_RIGHT_LEVEL = "myluteceaccessrules:update_db_myluteceaccessrules-2.1.0-2.1.1.sql-right-level";
     private static final String INIT_SCRIPT = "src/sql/plugins/myluteceaccessrules/core/init_core_accessrules.sql";
     private static final String FORMER_PLUGIN_NAME = "accessrules";
     private static final int FORMER_LEVEL = 1;
